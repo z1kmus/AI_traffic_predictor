@@ -15,7 +15,7 @@
       <h2 class="font-semibold text-slate-200 mb-5 text-sm flex items-center gap-2">
         <div class="w-5 h-5 rounded bg-indigo-500 flex items-center justify-center">
           <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
         Parametrlar
@@ -24,7 +24,8 @@
         {% csrf_token %}
         {% for field in form %}
         <div>
-          <label class="block text-xs font-mono text-slate-400 uppercase tracking-widest mb-1.5">{{ field.label }}</label>
+          <label class="block text-xs font-mono text-slate-400 uppercase tracking-widest mb-1.5">{{ field.label
+            }}</label>
           {% if field.field.widget.input_type == 'checkbox' %}
           <div class="flex items-center gap-2.5 h-9">
             {{ field }}
@@ -40,7 +41,8 @@
         <button type="submit"
           class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-bold text-sm hover:from-sky-400 hover:to-indigo-400 transition-all shadow-lg mt-2 flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
           </svg>
           Bashorat Qilish
         </button>
@@ -60,7 +62,8 @@
           <p class="text-slate-300 font-medium">📍 {{ result.zone_name }}</p>
           <p class="text-xs text-slate-500 mt-0.5">🕐 {{ result.interval_label }}</p>
         </div>
-        <span class="level-pill text-sm px-3 py-1.5" style="background:{{ result.color }}20;color:{{ result.color }};border:1px solid {{ result.color }}40">
+        <span class="level-pill text-sm px-3 py-1.5"
+          style="background:{{ result.color }}20;color:{{ result.color }};border:1px solid {{ result.color }}40">
           <span class="w-2 h-2 rounded-full pulse-dot" style="background:{{ result.color }}"></span>
           {{ result.level }}
         </span>
@@ -81,9 +84,8 @@
         </div>
         <div class="h-3 rounded-full bg-slate-800 overflow-hidden">
           <div class="h-3 rounded-full transition-all duration-700"
-            style="width:min({{ result.volume|floatformat:0 }}/30*1%,100%);
-                   width:clamp(2%,calc({{ result.volume }} / 3000 * 100%),100%);
-                   background:linear-gradient(90deg,{{ result.color }}88,{{ result.color }})"></div>
+            style="width:clamp(2%,calc({{ result.volume }} / 3000 * 100%),100%);background:linear-gradient(90deg,{{ result.color }}88,{{ result.color }})">
+          </div>
         </div>
       </div>
 
@@ -102,10 +104,11 @@
 
     <!-- Xaritaga o'tish -->
     <a href="{% url 'map_view' %}"
-       class="flex items-center gap-3 p-4 rounded-xl border border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10 transition-all card-hover">
+      class="flex items-center gap-3 p-4 rounded-xl border border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10 transition-all card-hover">
       <div class="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center flex-shrink-0">
         <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
         </svg>
       </div>
       <div>
@@ -132,9 +135,11 @@
           {% for z in zone_results %}
           <tr class="hover:bg-slate-800/30 transition-colors">
             <td class="px-4 py-2.5 font-medium text-slate-200 text-xs">{{ z.zone_name }}</td>
-            <td class="px-4 py-2.5 text-right font-mono font-bold text-sm" style="color:{{ z.color }}">{{ z.volume }}</td>
+            <td class="px-4 py-2.5 text-right font-mono font-bold text-sm" style="color:{{ z.color }}">{{ z.volume }}
+            </td>
             <td class="px-4 py-2.5">
-              <span class="level-pill" style="background:{{ z.color }}20;color:{{ z.color }};border:1px solid {{ z.color }}40">
+              <span class="level-pill"
+                style="background:{{ z.color }}20;color:{{ z.color }};border:1px solid {{ z.color }}40">
                 <span class="w-1.5 h-1.5 rounded-full" style="background:{{ z.color }}"></span>{{ z.level }}
               </span>
             </td>
@@ -148,9 +153,11 @@
     </div>
 
     {% else %}
-    <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 p-10 flex flex-col items-center text-center text-slate-500">
+    <div
+      class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 p-10 flex flex-col items-center text-center text-slate-500">
       <svg class="w-10 h-10 mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
       </svg>
       <p class="text-sm">Parametrlarni kiriting va <b class="text-slate-400">Bashorat Qilish</b> tugmasini bosing</p>
       <p class="text-xs mt-2">Zona = "Barcha 10 zona" tanlanganida xarita ham ko'rsatiladi</p>
@@ -161,12 +168,18 @@
     <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-5">
       <p class="text-xs font-mono text-slate-500 uppercase tracking-widest mb-3">Daraja Shkala</p>
       <div class="grid grid-cols-2 gap-1.5 text-xs">
-        <div class="flex items-center gap-2 text-cyan-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Juda past &lt;500</div>
-        <div class="flex items-center gap-2 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Past 500–999</div>
-        <div class="flex items-center gap-2 text-yellow-400"><span class="w-2 h-2 rounded-full bg-yellow-400"></span>O'rtacha 1000–1599</div>
-        <div class="flex items-center gap-2 text-orange-400"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Yuqori 1600–2199</div>
-        <div class="flex items-center gap-2 text-red-400"><span class="w-2 h-2 rounded-full bg-red-400"></span>Juda yuqori 2200–2999</div>
-        <div class="flex items-center gap-2 text-red-600"><span class="w-2 h-2 rounded-full bg-red-600"></span>Kritik ≥3000</div>
+        <div class="flex items-center gap-2 text-cyan-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Juda
+          past &lt;500</div>
+        <div class="flex items-center gap-2 text-emerald-400"><span
+            class="w-2 h-2 rounded-full bg-emerald-400"></span>Past 500–999</div>
+        <div class="flex items-center gap-2 text-yellow-400"><span
+            class="w-2 h-2 rounded-full bg-yellow-400"></span>O'rtacha 1000–1599</div>
+        <div class="flex items-center gap-2 text-orange-400"><span
+            class="w-2 h-2 rounded-full bg-orange-400"></span>Yuqori 1600–2199</div>
+        <div class="flex items-center gap-2 text-red-400"><span class="w-2 h-2 rounded-full bg-red-400"></span>Juda
+          yuqori 2200–2999</div>
+        <div class="flex items-center gap-2 text-red-600"><span class="w-2 h-2 rounded-full bg-red-600"></span>Kritik
+          ≥3000</div>
       </div>
     </div>
   </div>

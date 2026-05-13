@@ -52,19 +52,23 @@
     <dl class="space-y-4 text-sm">
       <div>
         <dt class="font-mono text-sky-400 mb-0.5">MAE — Mean Absolute Error</dt>
-        <dd class="text-slate-400">Average magnitude of prediction errors. Easier to interpret than MSE; lower is better.</dd>
+        <dd class="text-slate-400">Average magnitude of prediction errors. Easier to interpret than MSE; lower is
+          better.</dd>
       </div>
       <div>
         <dt class="font-mono text-indigo-400 mb-0.5">MSE — Mean Squared Error</dt>
-        <dd class="text-slate-400">Average squared error. Penalises large mistakes more heavily; good for model comparison.</dd>
+        <dd class="text-slate-400">Average squared error. Penalises large mistakes more heavily; good for model
+          comparison.</dd>
       </div>
       <div>
         <dt class="font-mono text-violet-400 mb-0.5">RMSE — Root Mean Squared Error</dt>
-        <dd class="text-slate-400">Square root of MSE — same unit as the target variable, making it easy to interpret.</dd>
+        <dd class="text-slate-400">Square root of MSE — same unit as the target variable, making it easy to interpret.
+        </dd>
       </div>
       <div>
         <dt class="font-mono text-emerald-400 mb-0.5">R² — Coefficient of Determination</dt>
-        <dd class="text-slate-400">Proportion of variance explained by the model. 1.0 is perfect; above 0.8 is generally good.</dd>
+        <dd class="text-slate-400">Proportion of variance explained by the model. 1.0 is perfect; above 0.8 is generally
+          good.</dd>
       </div>
     </dl>
   </div>
@@ -130,10 +134,9 @@
           <td class="px-5 py-3 font-mono text-slate-300 text-xs">{{ run.trained_at|date:"Y-m-d H:i" }}</td>
           <td class="px-5 py-3 font-mono text-right text-slate-300">{{ run.mae|floatformat:1 }}</td>
           <td class="px-5 py-3 font-mono text-right text-slate-300">{{ run.rmse|floatformat:1 }}</td>
-          <td class="px-5 py-3 font-mono text-right font-bold
-            {% if run.r2_score >= 0.8 %}text-emerald-400{% elif run.r2_score >= 0.6 %}text-yellow-400{% else %}text-red-400{% endif %}">
-            {{ run.r2_score|floatformat:4 }}
-          </td>
+          <td
+            class="px-5 py-3 font-mono text-right font-bold {% if run.r2_score >= 0.8 %}text-emerald-400{% elif run.r2_score >= 0.6 %}text-yellow-400{% else %}text-red-400{% endif %}">
+            {{ run.r2_score|floatformat:4 }}</td>
           <td class="px-5 py-3 font-mono text-right text-slate-400">{{ run.total_samples }}</td>
         </tr>
         {% endfor %}
