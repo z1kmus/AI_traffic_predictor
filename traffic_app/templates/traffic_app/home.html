@@ -42,8 +42,13 @@
       <div class="w-2 h-2 rounded-full pulse-dot {% if model_ready %}bg-emerald-400{% else %}bg-amber-400{% endif %}">
       </div>
     </div>
-    <p class="text-lg font-bold {% if model_ready %}text-emerald-400{% else %}text-amber-400{% endif %}">{% if
-      model_ready %}Active{% else %}Offline{% endif %}</p>
+    <p class="text-lg font-bold {% if model_ready %}text-emerald-400{% else %}text-amber-400{% endif %}">
+      {% if model_ready %}
+      Active
+      {% else %}
+      Offline
+      {% endif %}
+    </p>
     <p class="text-xs text-slate-500 mt-0.5">Linear Regression</p>
   </div>
   {% if metrics %}
