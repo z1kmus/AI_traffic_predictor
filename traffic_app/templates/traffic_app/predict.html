@@ -24,8 +24,9 @@
         {% csrf_token %}
         {% for field in form %}
         <div>
-          <label class="block text-xs font-mono text-slate-400 uppercase tracking-widest mb-1.5">{{ field.label
-            }}</label>
+          <label class="block text-xs font-mono text-slate-400 uppercase tracking-widest mb-1.5">
+            {{ field.label }}
+          </label>
           {% if field.field.widget.input_type == 'checkbox' %}
           <div class="flex items-center gap-2.5 h-9">
             {{ field }}
