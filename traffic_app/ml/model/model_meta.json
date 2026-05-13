@@ -1,0 +1,1 @@
+{"weather_classes": ["Clear", "Cloudy", "Foggy", "Rainy", "Snowy"], "road_type_classes": ["arterial", "highway", "local"], "feature_cols": ["hour", "day_of_month", "day_of_week", "month", "weather_encoded", "is_holiday", "is_weekend", "incident", "zone_id", "road_type_encoded"]}

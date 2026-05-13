@@ -1,0 +1,174 @@
+{% extends 'traffic_app/base.html' %}
+{% block title %}Bashorat — TrafficAI{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="text-3xl font-bold mb-1">Trafik <span class="gradient-text">Bashorati</span></h1>
+  <p class="text-slate-400 text-sm">Sharoit kiriting — AI model trafik hajmini hisoblaydi</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+  <!-- FORM -->
+  <div class="lg:col-span-2">
+    <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-6">
+      <h2 class="font-semibold text-slate-200 mb-5 text-sm flex items-center gap-2">
+        <div class="w-5 h-5 rounded bg-indigo-500 flex items-center justify-center">
+          <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        Parametrlar
+      </h2>
+      <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+          <label class="block text-xs font-mono text-slate-400 uppercase tracking-widest mb-1.5">{{ field.label }}</label>
+          {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="flex items-center gap-2.5 h-9">
+            {{ field }}
+            <span class="text-sm text-slate-300">{{ field.label }}</span>
+          </div>
+          {% else %}
+          {{ field }}
+          {% endif %}
+          {% if field.errors %}<p class="text-xs text-red-400 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-bold text-sm hover:from-sky-400 hover:to-indigo-400 transition-all shadow-lg mt-2 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+          Bashorat Qilish
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RESULT PANEL -->
+  <div class="lg:col-span-3 space-y-5">
+
+    {% if result %}
+    <!-- Single zone result -->
+    <div class="rounded-2xl border p-6" style="border-color:{{ result.color }}40;background:{{ result.color }}08">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <p class="text-xs font-mono text-slate-400 uppercase tracking-widest mb-1">Bashorat natijasi</p>
+          <p class="text-slate-300 font-medium">📍 {{ result.zone_name }}</p>
+          <p class="text-xs text-slate-500 mt-0.5">🕐 {{ result.interval_label }}</p>
+        </div>
+        <span class="level-pill text-sm px-3 py-1.5" style="background:{{ result.color }}20;color:{{ result.color }};border:1px solid {{ result.color }}40">
+          <span class="w-2 h-2 rounded-full pulse-dot" style="background:{{ result.color }}"></span>
+          {{ result.level }}
+        </span>
+      </div>
+
+      <div class="flex items-end gap-3 mb-5">
+        <p class="text-7xl font-bold font-mono leading-none" style="color:{{ result.color }}">{{ result.volume }}</p>
+        <div class="pb-2">
+          <p class="text-slate-400 text-sm">avto</p>
+          <p class="text-slate-500 text-xs">soatiga</p>
+        </div>
+      </div>
+
+      <!-- Volume bar -->
+      <div class="mb-2">
+        <div class="flex justify-between text-xs text-slate-500 font-mono mb-1">
+          <span>0</span><span>1500</span><span>3000+</span>
+        </div>
+        <div class="h-3 rounded-full bg-slate-800 overflow-hidden">
+          <div class="h-3 rounded-full transition-all duration-700"
+            style="width:min({{ result.volume|floatformat:0 }}/30*1%,100%);
+                   width:clamp(2%,calc({{ result.volume }} / 3000 * 100%),100%);
+                   background:linear-gradient(90deg,{{ result.color }}88,{{ result.color }})"></div>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 mt-4">
+        {% if result.level == 'Kritik' or result.level == 'Juda yuqori' %}
+        🔴 Jiddiy tiqilinch kutilmoqda. Muqobil yo'l tanlang yoki vaqt o'zgartiring.
+        {% elif result.level == 'Yuqori' %}
+        🟠 Katta tiqilinch bor. Qo'shimcha vaqt ajrating.
+        {% elif result.level == "O'rtacha" %}
+        🟡 O'rtacha trafik. Bir oz kech qolishingiz mumkin.
+        {% else %}
+        🟢 Yaxshi sharoit. Erkin harakatlanish mumkin.
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- Xaritaga o'tish -->
+    <a href="{% url 'map_view' %}"
+       class="flex items-center gap-3 p-4 rounded-xl border border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10 transition-all card-hover">
+      <div class="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="font-medium text-sky-300 text-sm">Barcha 10 zonani xaritada ko'rish</p>
+        <p class="text-xs text-slate-500">Toshkent trafik xaritasiga o'tish →</p>
+      </div>
+    </a>
+
+    {% elif zone_results %}
+    <!-- All zones mini table on predict page -->
+    <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-700/60">
+        <h3 class="text-sm font-semibold text-slate-200">Barcha Zonalar Natijalari</h3>
+      </div>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-xs font-mono text-slate-500 uppercase tracking-widest border-b border-slate-700/60">
+            <th class="px-4 py-2.5 text-left">Zona</th>
+            <th class="px-4 py-2.5 text-right">Hajm</th>
+            <th class="px-4 py-2.5 text-left">Daraja</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60">
+          {% for z in zone_results %}
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-4 py-2.5 font-medium text-slate-200 text-xs">{{ z.zone_name }}</td>
+            <td class="px-4 py-2.5 text-right font-mono font-bold text-sm" style="color:{{ z.color }}">{{ z.volume }}</td>
+            <td class="px-4 py-2.5">
+              <span class="level-pill" style="background:{{ z.color }}20;color:{{ z.color }};border:1px solid {{ z.color }}40">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:{{ z.color }}"></span>{{ z.level }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="px-5 py-3 border-t border-slate-700/60">
+        <a href="{% url 'map_view' %}" class="text-xs text-sky-400 hover:underline">→ Xaritada ko'rish</a>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 p-10 flex flex-col items-center text-center text-slate-500">
+      <svg class="w-10 h-10 mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+      </svg>
+      <p class="text-sm">Parametrlarni kiriting va <b class="text-slate-400">Bashorat Qilish</b> tugmasini bosing</p>
+      <p class="text-xs mt-2">Zona = "Barcha 10 zona" tanlanganida xarita ham ko'rsatiladi</p>
+    </div>
+    {% endif %}
+
+    <!-- Level guide -->
+    <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-5">
+      <p class="text-xs font-mono text-slate-500 uppercase tracking-widest mb-3">Daraja Shkala</p>
+      <div class="grid grid-cols-2 gap-1.5 text-xs">
+        <div class="flex items-center gap-2 text-cyan-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Juda past &lt;500</div>
+        <div class="flex items-center gap-2 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Past 500–999</div>
+        <div class="flex items-center gap-2 text-yellow-400"><span class="w-2 h-2 rounded-full bg-yellow-400"></span>O'rtacha 1000–1599</div>
+        <div class="flex items-center gap-2 text-orange-400"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Yuqori 1600–2199</div>
+        <div class="flex items-center gap-2 text-red-400"><span class="w-2 h-2 rounded-full bg-red-400"></span>Juda yuqori 2200–2999</div>
+        <div class="flex items-center gap-2 text-red-600"><span class="w-2 h-2 rounded-full bg-red-600"></span>Kritik ≥3000</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

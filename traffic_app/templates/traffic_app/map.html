@@ -1,0 +1,163 @@
+{% extends 'traffic_app/base.html' %}
+{% block title %}Xarita — TrafficAI{% endblock %}
+{% block extra_head %}
+<style>
+  .map-container {
+    height: 520px;
+    width: 100%;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, .2)
+  }
+
+  .map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-3xl font-bold mb-1">Trafik <span class="gradient-text">Xaritasi</span></h1>
+  <p class="text-slate-400 text-sm">Toshkent shahrining 10 ta tumanida real-vaqt trafik bashorati</p>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+  <!-- Form panel -->
+  <div class="xl:col-span-1 space-y-4">
+    <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-5">
+      <h2 class="font-semibold text-slate-200 mb-4 flex items-center gap-2 text-sm">
+        <div class="w-5 h-5 rounded bg-sky-500 flex items-center justify-center">
+          <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707" />
+          </svg>
+        </div>
+        Shart-sharoit kiriting
+      </h2>
+
+      <form method="POST" class="space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="zone" value="0">
+        {% for field in form %}
+        {% if field.name != 'zone' %}
+        <div>
+          <label class="block text-xs font-mono text-slate-400 uppercase tracking-widest mb-1.5">{{ field.label
+            }}</label>
+          {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="flex items-center gap-2.5 h-9">
+            {{ field }}
+            <span class="text-sm text-slate-300">{{ field.label }}</span>
+          </div>
+          {% else %}
+          {{ field }}
+          {% endif %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        <button type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-bold text-sm hover:from-sky-400 hover:to-indigo-400 transition-all shadow-lg mt-2 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+          </svg>
+          Xaritani Yangilash
+        </button>
+      </form>
+    </div>
+
+    <!-- Ranglar izohi -->
+    <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-5">
+      <p class="text-xs font-mono text-slate-500 uppercase tracking-widest mb-3">Trafik Darajasi</p>
+      <div class="space-y-2">
+        {% for label,color,rng in legend %}
+        <div class="flex items-center justify-between text-xs">
+          <span class="flex items-center gap-2" style="color:{{ color }}">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:{{ color }}"></span>
+            {{ label }}
+          </span>
+          <span class="text-slate-500 font-mono">{{ rng }}</span>
+        </div>
+        {% empty %}
+        <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"
+            style="color:#22d3ee"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Juda past</span><span
+            class="text-slate-500 font-mono">&lt; 500</span></div>
+        <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"
+            style="color:#34d399"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Past</span><span
+            class="text-slate-500 font-mono">500–999</span></div>
+        <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"
+            style="color:#fbbf24"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>O'rtacha</span><span
+            class="text-slate-500 font-mono">1000–1599</span></div>
+        <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"
+            style="color:#f97316"><span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Yuqori</span><span
+            class="text-slate-500 font-mono">1600–2199</span></div>
+        <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"
+            style="color:#ef4444"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>Juda yuqori</span><span
+            class="text-slate-500 font-mono">2200–2999</span></div>
+        <div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"
+            style="color:#dc2626"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Kritik</span><span
+            class="text-slate-500 font-mono">≥ 3000</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Map + zone table -->
+  <div class="xl:col-span-2 space-y-5">
+    <!-- Map -->
+    <div class="map-container">
+      {% if map_html %}
+      {{ map_html|safe }}
+      {% else %}
+      <div class="h-full flex flex-col items-center justify-center bg-slate-900 text-slate-500">
+        <svg class="w-12 h-12 mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+        </svg>
+        <p class="text-sm">Yuqoridagi formni to'ldiring va xaritani yangilang</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Zone results table -->
+    {% if zone_results %}
+    <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-700/60 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-200">Barcha Zonalar Bashorati</h3>
+        <span class="text-xs text-slate-500 font-mono">{{ zone_results|length }} zona</span>
+      </div>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-xs font-mono text-slate-500 uppercase tracking-widest border-b border-slate-700/60">
+            <th class="px-4 py-2.5 text-left">Tuman</th>
+            <th class="px-4 py-2.5 text-left">Yo'l turi</th>
+            <th class="px-4 py-2.5 text-right">Hajm</th>
+            <th class="px-4 py-2.5 text-left">Daraja</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60">
+          {% for z in zone_results %}
+          <tr class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-4 py-2.5 font-medium text-slate-200">{{ z.zone_name }}</td>
+            <td class="px-4 py-2.5 text-slate-400 text-xs font-mono">{{ z.road_type }}</td>
+            <td class="px-4 py-2.5 text-right font-mono font-bold" style="color:{{ z.color }}">{{ z.volume }}</td>
+            <td class="px-4 py-2.5">
+              <span class="level-pill"
+                style="background:{{ z.color }}20;color:{{ z.color }};border:1px solid {{ z.color }}40">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:{{ z.color }}"></span>
+                {{ z.level }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

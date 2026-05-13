@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}TrafficAI Toshkent{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode:'class',
+      theme:{ extend:{
+        fontFamily:{ sans:['Space Grotesk','sans-serif'], mono:['JetBrains Mono','monospace'] }
+      }}
+    }
+  </script>
+  <style>
+    *{font-family:'Space Grotesk',sans-serif}
+    .font-mono{font-family:'JetBrains Mono',monospace}
+
+    .card-hover{transition:transform .2s ease,box-shadow .2s ease}
+    .card-hover:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(56,189,248,.14)}
+
+    .gradient-text{background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+    .nav-link{position:relative;transition:color .2s}
+    .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,#38bdf8,#818cf8);transform:scaleX(0);
+      transition:transform .25s ease;border-radius:2px}
+    .nav-link.active::after,.nav-link:hover::after{transform:scaleX(1)}
+    .nav-link.active{color:#38bdf8}
+
+    .pulse-dot{animation:pdot 2s infinite}
+    @keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.35)}}
+
+    .form-input{background:rgba(30,41,59,.9);border:1px solid rgba(56,189,248,.2);
+      color:#e2e8f0;border-radius:.5rem;padding:.6rem 1rem;width:100%;outline:none;
+      transition:border-color .2s,box-shadow .2s}
+    .form-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.1)}
+    .form-checkbox{width:1.1rem;height:1.1rem;accent-color:#38bdf8}
+
+    .grid-bg{background-image:
+      linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px);
+      background-size:40px 40px}
+
+    .level-pill{display:inline-flex;align-items:center;gap:.35rem;
+      padding:.2rem .65rem;border-radius:999px;font-size:.7rem;font-weight:600}
+
+    /* Folium xarita */
+    .folium-map iframe,.folium-map{border-radius:1rem;overflow:hidden}
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen">
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-xl">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg">
+          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.5l6-6 4 4 8-8"/>
+          </svg>
+        </div>
+        <span class="font-mono font-bold text-lg gradient-text">Traffic<span class="text-indigo-400">AI</span></span>
+        <span class="hidden sm:block text-xs text-slate-500 font-mono">Toshkent</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6">
+        <a href="{% url 'home' %}"       class="nav-link text-sm font-medium text-slate-300 pb-1 {% if active == 'home' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'map_view' %}"   class="nav-link text-sm font-medium text-slate-300 pb-1 {% if active == 'map' %}active{% endif %}">🗺️ Xarita</a>
+        <a href="{% url 'predict' %}"    class="nav-link text-sm font-medium text-slate-300 pb-1 {% if active == 'predict' %}active{% endif %}">Bashorat</a>
+        <a href="{% url 'statistics' %}" class="nav-link text-sm font-medium text-slate-300 pb-1 {% if active == 'statistics' %}active{% endif %}">Statistika</a>
+        <a href="{% url 'graphs' %}"     class="nav-link text-sm font-medium text-slate-300 pb-1 {% if active == 'graphs' %}active{% endif %}">Grafiklar</a>
+      </div>
+
+      <a href="{% url 'train_model' %}"
+         class="flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-400 text-sm font-semibold hover:bg-sky-500/20 transition-all">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 0015 0m-15 0a7.5 7.5 0 1115 0M12 9v6m-3-3h6"/>
+        </svg>
+        Train
+      </a>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+  {% for msg in messages %}
+  <div class="flex items-center gap-3 px-4 py-3 rounded-lg mb-2 text-sm font-medium
+    {% if msg.tags == 'error' %}bg-red-500/10 border border-red-500/30 text-red-400
+    {% elif msg.tags == 'success' %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400
+    {% else %}bg-sky-500/10 border border-sky-500/30 text-sky-400{% endif %}">
+    <div class="w-2 h-2 rounded-full pulse-dot
+      {% if msg.tags == 'error' %}bg-red-400{% elif msg.tags == 'success' %}bg-emerald-400{% else %}bg-sky-400{% endif %}"></div>
+    {{ msg }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-slate-800/60 mt-16 py-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+    <span class="font-mono">TrafficAI Toshkent — Linear Regression · 10 zona · Folium xarita</span>
+    <span>Django · scikit-learn · pandas · matplotlib · folium</span>
+  </div>
+</footer>
+
+</body>
+</html>

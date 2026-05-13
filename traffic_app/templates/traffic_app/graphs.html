@@ -1,0 +1,46 @@
+{% extends 'traffic_app/base.html' %}
+{% block title %}Grafiklar — TrafficAI{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-3xl font-bold mb-1">Vizualizatsiya <span class="gradient-text">Grafiklari</span></h1>
+  <p class="text-slate-400 text-sm">Model trening jarayonida matplotlib orqali yaratilgan 7 ta grafik</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+  {% for key, url in graph_urls.items %}
+  {% if url %}
+  <div class="card-hover rounded-2xl border border-slate-700/60 bg-slate-900/60 overflow-hidden
+    {% if key == 'actual_vs_predicted' %}lg:col-span-2{% endif %}">
+    <div class="px-5 py-3.5 border-b border-slate-700/60 flex items-center gap-2">
+      <div class="w-2 h-2 rounded-full pulse-dot
+        {% if key == 'actual_vs_predicted' %}bg-sky-400
+        {% elif key == 'traffic_trends' %}bg-indigo-400
+        {% elif key == 'regression_scatter' %}bg-violet-400
+        {% elif key == 'weekly_pattern' %}bg-emerald-400
+        {% elif key == 'zone_comparison' %}bg-orange-400
+        {% elif key == 'monthly_trend' %}bg-teal-400
+        {% else %}bg-pink-400{% endif %}"></div>
+      <h2 class="font-semibold text-slate-200 text-sm">
+        {% if key == 'actual_vs_predicted' %}Haqiqiy vs Bashorat qilingan Trafik
+        {% elif key == 'traffic_trends' %}Soatlik Trafik Trendi
+        {% elif key == 'regression_scatter' %}Regression Scatter Plot
+        {% elif key == 'weekly_pattern' %}Haftalik Trafik Naqshi
+        {% elif key == 'zone_comparison' %}Zonalar bo'yicha Taqqoslash
+        {% elif key == 'monthly_trend' %}Oylik Trafik Trendi
+        {% elif key == 'feature_importance' %}Feature Importance
+        {% else %}{{ key }}{% endif %}
+      </h2>
+    </div>
+    <div class="p-4 bg-slate-950/40">
+      <img src="{{ url }}" alt="{{ key }}" class="w-full rounded-lg" style="max-height:340px;object-fit:contain"/>
+    </div>
+  </div>
+  {% endif %}
+  {% empty %}
+  <div class="col-span-2 rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 p-12 flex flex-col items-center text-center text-slate-500">
+    <p class="text-sm mb-2">Grafiklar topilmadi</p>
+    <a href="{% url 'train_model' %}" class="text-sky-400 text-sm hover:underline">Modelni o'rgating →</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

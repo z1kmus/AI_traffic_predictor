@@ -1,0 +1,147 @@
+{% extends 'traffic_app/base.html' %}
+{% block title %}Statistics — TrafficAI{% endblock %}
+{% block content %}
+
+<div class="mb-8">
+  <h1 class="text-3xl font-bold mb-2">Model <span class="gradient-text">Statistics</span></h1>
+  <p class="text-slate-400">Performance metrics from the latest training run.</p>
+</div>
+
+{% if metrics %}
+<!-- Metric cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+  {% with cards=metrics %}
+
+  <div class="card-hover rounded-2xl border border-sky-500/25 bg-sky-500/5 p-5 glow-blue">
+    <p class="text-xs font-mono text-slate-400 uppercase tracking-widest mb-2">MAE</p>
+    <p class="text-3xl font-bold font-mono text-sky-300">{{ metrics.mae|floatformat:1 }}</p>
+    <p class="text-xs text-slate-500 mt-1">Mean Absolute Error</p>
+    <p class="text-xs text-slate-600 mt-0.5">avg. deviation in vehicles</p>
+  </div>
+
+  <div class="card-hover rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-5 glow-purple">
+    <p class="text-xs font-mono text-slate-400 uppercase tracking-widest mb-2">MSE</p>
+    <p class="text-3xl font-bold font-mono text-indigo-300">{{ metrics.mse|floatformat:0 }}</p>
+    <p class="text-xs text-slate-500 mt-1">Mean Squared Error</p>
+    <p class="text-xs text-slate-600 mt-0.5">penalises large errors</p>
+  </div>
+
+  <div class="card-hover rounded-2xl border border-violet-500/25 bg-violet-500/5 p-5">
+    <p class="text-xs font-mono text-slate-400 uppercase tracking-widest mb-2">RMSE</p>
+    <p class="text-3xl font-bold font-mono text-violet-300">{{ metrics.rmse|floatformat:1 }}</p>
+    <p class="text-xs text-slate-500 mt-1">Root Mean Squared Error</p>
+    <p class="text-xs text-slate-600 mt-0.5">interpretable error unit</p>
+  </div>
+
+  <div class="card-hover rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5 glow-green">
+    <p class="text-xs font-mono text-slate-400 uppercase tracking-widest mb-2">R² Score</p>
+    <p class="text-3xl font-bold font-mono text-emerald-300">{{ metrics.r2|floatformat:4 }}</p>
+    <p class="text-xs text-slate-500 mt-1">Coefficient of Determination</p>
+    <p class="text-xs text-slate-600 mt-0.5">1.0 = perfect fit</p>
+  </div>
+
+  {% endwith %}
+</div>
+
+<!-- Explainer + data split -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+
+  <!-- Metric explainers -->
+  <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-6">
+    <h2 class="font-semibold text-slate-200 mb-4">What do these metrics mean?</h2>
+    <dl class="space-y-4 text-sm">
+      <div>
+        <dt class="font-mono text-sky-400 mb-0.5">MAE — Mean Absolute Error</dt>
+        <dd class="text-slate-400">Average magnitude of prediction errors. Easier to interpret than MSE; lower is better.</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-indigo-400 mb-0.5">MSE — Mean Squared Error</dt>
+        <dd class="text-slate-400">Average squared error. Penalises large mistakes more heavily; good for model comparison.</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-violet-400 mb-0.5">RMSE — Root Mean Squared Error</dt>
+        <dd class="text-slate-400">Square root of MSE — same unit as the target variable, making it easy to interpret.</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-emerald-400 mb-0.5">R² — Coefficient of Determination</dt>
+        <dd class="text-slate-400">Proportion of variance explained by the model. 1.0 is perfect; above 0.8 is generally good.</dd>
+      </div>
+    </dl>
+  </div>
+
+  <!-- Dataset split -->
+  <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-6">
+    <h2 class="font-semibold text-slate-200 mb-4">Data Split</h2>
+    <div class="space-y-4">
+      <div>
+        <div class="flex justify-between text-sm mb-1.5">
+          <span class="text-slate-400">Training set (80%)</span>
+          <span class="font-mono text-sky-300">{{ metrics.train_samples }} rows</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-800">
+          <div class="h-2 rounded-full bg-gradient-to-r from-sky-400 to-indigo-500" style="width:80%"></div>
+        </div>
+      </div>
+      <div>
+        <div class="flex justify-between text-sm mb-1.5">
+          <span class="text-slate-400">Testing set (20%)</span>
+          <span class="font-mono text-indigo-300">{{ metrics.test_samples }} rows</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-800">
+          <div class="h-2 rounded-full bg-gradient-to-r from-indigo-400 to-violet-500" style="width:20%"></div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-800">
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">Total records</span>
+          <span class="font-mono text-slate-200 font-bold">{{ metrics.total_samples }}</span>
+        </div>
+        {% if metrics.trained_at %}
+        <div class="flex justify-between text-xs text-slate-500 mt-1">
+          <span>Last trained</span>
+          <span class="font-mono">{{ metrics.trained_at|date:"Y-m-d H:i" }} UTC</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Training history -->
+{% if history %}
+<div>
+  <h2 class="text-sm font-mono text-slate-400 uppercase tracking-widest mb-4">Training History</h2>
+  <div class="rounded-2xl border border-slate-700/60 bg-slate-900/60 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-slate-700/60 text-xs font-mono text-slate-500 uppercase tracking-widest">
+          <th class="px-5 py-3 text-left">#</th>
+          <th class="px-5 py-3 text-left">Trained At</th>
+          <th class="px-5 py-3 text-right">MAE</th>
+          <th class="px-5 py-3 text-right">RMSE</th>
+          <th class="px-5 py-3 text-right">R²</th>
+          <th class="px-5 py-3 text-right">Samples</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800/60">
+        {% for run in history %}
+        <tr class="hover:bg-slate-800/30 transition-colors {% if forloop.first %}bg-sky-500/5{% endif %}">
+          <td class="px-5 py-3 font-mono text-slate-500">{{ forloop.counter }}</td>
+          <td class="px-5 py-3 font-mono text-slate-300 text-xs">{{ run.trained_at|date:"Y-m-d H:i" }}</td>
+          <td class="px-5 py-3 font-mono text-right text-slate-300">{{ run.mae|floatformat:1 }}</td>
+          <td class="px-5 py-3 font-mono text-right text-slate-300">{{ run.rmse|floatformat:1 }}</td>
+          <td class="px-5 py-3 font-mono text-right font-bold
+            {% if run.r2_score >= 0.8 %}text-emerald-400{% elif run.r2_score >= 0.6 %}text-yellow-400{% else %}text-red-400{% endif %}">
+            {{ run.r2_score|floatformat:4 }}
+          </td>
+          <td class="px-5 py-3 font-mono text-right text-slate-400">{{ run.total_samples }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
